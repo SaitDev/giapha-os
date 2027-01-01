@@ -23,5 +23,11 @@
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "giapha-os-opennext-cache"
     }
-  ]
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  }
 }
