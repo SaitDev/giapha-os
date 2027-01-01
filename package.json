@@ -4,18 +4,22 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "dev": "next dev",
-    "dev:app": "BUILD_TARGET=app next dev",
-    "build": "next build",
-    "build:app": "BUILD_TARGET=app next build",
+    "dev": "bun run db:bundle && next dev",
+    "dev:app": "bun run db:bundle && BUILD_TARGET=app next dev",
+    "build": "bun run db:bundle && next build",
+    "build:app": "bun run db:bundle && BUILD_TARGET=app next build",
+    "db:bundle": "bun scripts/databaseSql.mjs",
+    "build:cloudflare": "opennextjs-cloudflare build",
     "tauri": "tauri",
     "start": "next start",
     "lint": "bun lint --max-warnings 0",
     "lint:fix": "bun lint --fix",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "test": "bun test --parallel",
-    "typecheck": "tsc --noEmit"
+    "test": "bun run db:bundle && bun test --parallel",
+    "typecheck": "bun run db:bundle && tsc --noEmit",
+    "deploy:cloudflare": "opennextjs-cloudflare deploy",
+    "dev:cloudflare": "opennextjs-cloudflare preview"
   },
   "dependencies": {
     "@homielab/vietnam-ui-sans": "^1.1.1",
@@ -39,7 +43,8 @@
     "postgres": "^4.4.0",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@opennextjs/cloudflare": "1.21.2"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -62,7 +67,8 @@
     "eslint-config-prettier": "^10.2.0",
     "ical.js": "^2.2.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "4.177.0"
   },
   "ignoreScripts": [
     "sharp",

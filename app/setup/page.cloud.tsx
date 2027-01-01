@@ -1,6 +1,3 @@
-import { promises as fs } from 'fs'
-import path from 'path'
-
 import { Card } from '@homielab/vui-react/card'
 import {
   ArrowLeftIcon,
@@ -13,6 +10,7 @@ import Link from 'next/link'
 
 import Footer from '@/components/layout/Footer'
 import { databaseUrl } from '@/connectors/cloud/env'
+import { getDatabaseSqlBundle } from '@/lib/databaseSql'
 import { getServerTranslations } from '@/lib/i18n/server'
 
 import CopyButton from './CopyButton'
@@ -22,40 +20,18 @@ const backLink = buttonProps({ variant: 'quiet' })
 
 export default async function SetupPage() {
   const { t } = await getServerTranslations()
-  // With a database connection (SUPABASE_DB_URL, or the one the Vercel
-  // integration sets) the page installs the schema itself.
-  const canInstall = Boolean(databaseUrl())
   let sqlBundle = ''
+  let sqlAvailable = true
   try {
-    const schemaPath = path.join(process.cwd(), 'docs', 'schema.sql')
-    const migrationsPath = path.join(process.cwd(), 'docs', 'migrations')
-    const migrationFiles = (await fs.readdir(migrationsPath))
-      .filter((fileName) => fileName.endsWith('.sql'))
-      .sort()
-    const schemaContent = await fs.readFile(schemaPath, 'utf-8')
-    const migrationContents = await Promise.all(
-      migrationFiles.map((fileName) =>
-        fs.readFile(path.join(migrationsPath, fileName), 'utf-8')
-      )
-    )
-
-    sqlBundle = [
-      '-- GIAPHA-OS: schema + all migrations (idempotent bundle)',
-      '-- Run this entire script once in Supabase SQL Editor.',
-      '',
-      '-- docs/schema.sql',
-      schemaContent,
-      ...migrationContents.flatMap((content, index) => [
-        '',
-        `-- docs/migrations/${migrationFiles[index]}`,
-        content
-      ])
-    ].join('\n')
+    sqlBundle = getDatabaseSqlBundle()
   } catch (error) {
     console.error('Error reading database SQL bundle:', error)
+    sqlAvailable = false
     sqlBundle =
       '-- Error: Could not read the database initialization SQL bundle.'
   }
+  // Installation requires both a database connection and a valid SQL bundle.
+  const canInstall = sqlAvailable && Boolean(databaseUrl())
 
   return (
     <div className='relative flex min-h-screen flex-col overflow-hidden bg-canvas select-none'>
@@ -124,7 +100,7 @@ export default async function SetupPage() {
                 </ol>
 
                 <div className='mt-8'>
-                  <CopyButton content={sqlBundle} />
+                  {sqlAvailable && <CopyButton content={sqlBundle} />}
                 </div>
               </div>
             </div>
